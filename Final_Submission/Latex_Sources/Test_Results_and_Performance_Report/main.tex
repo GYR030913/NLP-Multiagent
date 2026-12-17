@@ -1,0 +1,518 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage{cvpr}
+\input{preamble}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+\title{Campus Collab: Evaluation Protocol, Preliminary Trial Results,\\and Failure Analysis}
+\author{Campus Collab Project Team\\
+Test Results and Performance Report\\
+\texttt{\small GitHub: github.com/GYR030913/NLP-Multiagent}}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\Pending}[1]{%
+  \par\medskip\noindent
+  \fcolorbox{red!65!black}{red!4}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \textcolor{red!65!black}{\textbf{Pending:}} #1}}%
+  \par\medskip}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This report defines how Campus Collab is evaluated and records the evidence
+available at repository revision \code{e1ddc84}. Success is defined by platform
+state, independent review, and human acceptance, not by a model's completion
+claim. The inspection found a working development platform, automated tests,
+and a six-task Mid-test development trial in which all six goals were accepted.
+The trial also exposed substantial human effort, review rework, a fund-scenario
+work-subtask rate of 0.80, and serious semantic output defects including a
+fabricated market figure. These observations are preliminary: the trial used a
+campus gateway reported as \code{newapi/GLM-4.6-W8A8}, while the final course
+rule requires HKGAI or DeepSeek. The Final Test Set and its official results
+have not been released, so final performance and a causal memory-improvement
+claim are deliberately left pending.
+\end{abstract}
+
+\section{Objective and Evidence Boundary}
+
+\subsection{What is evaluated}
+
+The project specification requires automatic reporting of task completion and
+execution time on a closed Final Test Set released three weeks before the final
+deadline. It also requires analysis of failure modes and how agent memory
+evolved during testing. The platform therefore exports per-run state, metrics,
+dialogue, sources, artifacts, memory snapshots, and a human-readable report.
+
+Metrics produced by the platform are project measurements. They are not the
+instructor's official grade. A completed run can still contain a weak or
+incorrect answer unless a concrete defect is detected and rejected. This
+distinction is central to interpreting the results below.
+
+\subsection{Evidence available now}
+
+The current checkout contains implementation, tests, architecture and protocol
+documentation, and a detailed development-trial record dated 23 November 2026.
+That record names a campus \code{newapi} gateway and
+\code{GLM-4.6-W8A8}; it is a development observation, not a formal run under the
+final model rule. The repository's current status paragraph likewise says that
+real completion of a formal six-task evaluation, full deliverable quality, and
+GitHub pushing have not been independently established.
+
+Raw runtime exports are excluded by \code{.gitignore}. Consequently, the tables
+below report the checked-in trial summary rather than a recomputation from raw
+conversations. Final reporting should retain sanitized raw evidence in an
+authorized location or attach the relevant aggregate export to the final
+report.
+
+\section{System Under Test and Metrics}
+
+\subsection{Success and work decomposition}
+
+A group goal succeeds only when its run is completed, the independent review
+and required human acceptance have passed, and no fatal error is recorded.
+Unfinished, paused, budget-exhausted, aborted, and failed goals are not
+successful. A run's state and error fields determine success; the evaluator
+does not ask an LLM to grade its own run.
+
+Two completion views are reported:
+\begin{align*}
+\mathrm{GoalRate} &= \frac{\#\text{accepted goals}}
+                           {\#\text{expected or started goals}},\\
+\mathrm{SubtaskRate} &= \frac{\#\text{review-approved work subtasks}}
+                             {\#\text{delegated work subtasks}}.
+\end{align*}
+The benchmark denominator is the expected task count; attempted success rate
+is also useful when some tasks were never started. Root tasks and automatically
+created review nodes are excluded from the subtask ratio. Across scenarios,
+subtasks are aggregated by count rather than averaging percentages, and a
+missing ratio is reported as not available rather than zero.
+
+\subsection{Time, interactions, and cost}
+
+Run duration is elapsed time from run creation to completion, or to evaluation
+time for an unfinished run. It includes pauses. Human waiting is the measure of
+the union of pending-request intervals within a run, so overlapping requests
+are not counted twice. Because other agents may work while one task awaits a
+human, human waiting is not a simple additive component to subtract from total
+duration.
+
+The export also records model calls, actions used against the persistent
+budget, provider-reported tokens, fatal errors, review feedback, and memory
+hashes. Provider usage may be absent for failed requests, so token totals are
+reported as available rather than treated as complete billing records.
+
+\subsection{Memory evidence}
+
+For each run the exporter stores SHA256 maps before and after execution.
+Changed hashes show which role memory files changed. Inspecting the JSONL log
+then identifies review-rejection feedback, peer-approved lessons, accepted
+human outcomes, or human-rejected delivery feedback. Hash change alone is not
+evidence of learning. Useful analysis additionally records whether a lesson
+was retrieved on a later turn, whether the model cited or acted on it, and
+whether outcomes improve relative to a fresh-memory control.
+
+\section{Evaluation Protocol}
+
+\subsection{Development and formal trials}
+
+Development trials and a formal batch use different runtime roots. A formal
+batch starts with fresh groups and empty memories. Within each scenario, Task
+1 is completed before Task 2 in the same group so that artifacts, dialogue, and
+memory persist. The three scenarios remain isolated. Development states are
+not deleted or overwritten to improve a reported result.
+
+Before a formal batch, the team records the exact Git commit, clean or dirty
+status, provider, model identifier, non-secret model settings, Python version,
+operating system, Docker image, search availability and data cutoff, task
+order, initial memory condition, runtime directory, experiment date, and any
+infrastructure or manual interventions. A code or model change creates a new
+trial rather than silently editing the old result.
+
+\subsection{Execution and human protocol}
+
+For each scenario the operator initializes a fresh group, submits the original
+Task 1, permits autonomous planning and delegation, answers genuine
+clarifications, approves designated operations, allows review and rework, and
+checks the final artifacts before acceptance. The operator then exports the
+trace and submits Task 2 in the same group. The human should not do the agents'
+work. If substantial manual assistance is needed, its purpose and effect must
+be recorded. Approval must follow observed evidence; a task is never approved
+merely to raise the completion rate.
+
+\subsection{Retention and duplicate policy}
+
+All failed, interrupted, recovered, and duplicate attempts are retained. The
+primary benchmark aggregate uses the first public run matching each original
+task text. Later attempts remain visible but do not replace a failure or inflate
+the task count. Private tasks and custom tasks are excluded. When the Final
+Test Set is released, its manifest must replace the current fixed Mid-test
+mapping and follow the official rules for retries, timeouts, and human
+intervention.
+
+\subsection{Reproducibility checks}
+
+The repository provides automated tests for action validation, isolation,
+review, dependencies, budgets, transport, sandbox boundaries, metrics, UI
+services, and export integrity. During preparation of this report, the
+inspected revision was exercised under Python 3.10.11 even though the project
+requires Python 3.11 or newer: 158 tests ran, with 154 passing, three skipped,
+and one console-path display failure caused by the non-ASCII account path in
+that unsupported interpreter. This is a compatibility observation, not a
+benchmark result. A final verification must rerun in the declared environment.
+
+\section{Preliminary Development Trial}
+
+\subsection{Run conditions}
+
+The checked-in scenario record reports six runs in three groups on 23 November
+2026. It names the \code{newapi/GLM-4.6-W8A8} campus gateway and a locally
+configured Tavily search key. The platform code at that point had been repaired
+during the runs; the record later lists 127 tests, 126 passed and one Windows
+symlink test skipped. This test count belongs to that historical branch, not to
+the current UI-integrated revision tested above.
+
+Table~\ref{tab:tasks} lists the six deliverables. Every listed task was
+reviewed and accepted by the human operator. Action counts are model actions
+recorded for each goal, not elapsed seconds.
+
+\begin{table*}[t]
+\centering
+\caption{Six-task development trial. All six goals were accepted; the rightmost
+column is the human-recorded status, not an independent instructor score.}
+\label{tab:tasks}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{0.11\textwidth}p{0.12\textwidth}X r p{0.28\textwidth}p{0.09\textwidth}@{}}
+\toprule
+Group & Task & Main deliverable & Actions & Outcome & Human gate \\
+\midrule
+Software & 1 & Meeting-room booking application in HTML & 129 & Booking/system fixes; independent QA & Accepted \\
+Software & 2 & Usage dashboard integrated into the same application & 68 & Usage analytics, busiest day/time, underused rooms, cancellation rate & Accepted \\
+Newsroom & 1 & HKUST AI news article and research dossier in Markdown & 71 & Article, social summary, source/date dossier & Accepted \\
+Newsroom & 2 & AI-detector fact-check in Markdown & 66 & Source corrections, base-rate example, uncertainty & Accepted \\
+Fund & 1 & Simulation investment proposal and supporting research & 161 & Allocation, risk review, beginner explanation & Accepted \\
+Fund & 2 & Semiconductor outlook research and HTML slides & 194 & Sourced research document and 10-slide deck & Accepted \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Scenario & Goal rate & Subtask rate & Goal actions \\
+\midrule
+Software & 2/2 = 1.00 & 1.00 & 129 + 68 = 197 \\
+Newsroom & 2/2 = 1.00 & 1.00 & 71 + 66 = 137 \\
+Fund & 2/2 = 1.00 & 0.80 & 161 + 194 = 355 \\
+\bottomrule
+\end{tabular}
+\caption{Development completion and action counts reported for each scenario.
+The fund subtask ratio reflects one unmet delegated work subtask among five in
+the trial record.}
+\label{fig:completion}
+\end{figure*}
+
+\subsection{Execution time and human effort}
+
+Table~\ref{tab:time} reports elapsed duration and recorded human wait. The
+wait share is descriptive only; it does not imply that the remaining time was
+fully automated computation or that no work overlapped a wait.
+
+\begin{table}[t]
+\centering
+\caption{Development duration and human waiting (seconds).}
+\label{tab:time}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}lrrr@{}}
+\toprule
+Scenario & Duration & Human wait & Wait/duration \\
+\midrule
+Software & 9,828.96 & 5,424.19 & 55.2\% \\
+Newsroom & 9,088.86 & 6,573.88 & 72.3\% \\
+Fund & 14,511.65 & 4,815.13 & 33.2\% \\
+\midrule
+Sum of runs & 33,429.47 & 16,813.20 & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The sums in Table~\ref{tab:time} are sums of run durations, not necessarily
+wall-clock time for a batch. The pilot shows that independent review and human
+clarification can improve delivery while making interaction cost large. The
+newsroom wait exceeded 65 minutes, and across the three scenarios recorded
+waiting was about half the summed run time. The fund tasks required 355
+actions, close to the per-goal hard budget of 360, although neither individual
+goal exhausted it.
+
+\subsection{Software checks and final checks}
+
+For the software trial, the acceptance process used DOM test doubles to run
+the actual browser code rather than relying only on visual reading. The final
+booking artifact passed 15 checks; the repaired dashboard passed 18. These were
+manual verification scripts recorded with the trial, not additional official
+course tasks.
+
+The newsroom checks counted the article at 928 words and its social summary at
+173 characters, verified 13 numeric targets and official-domain dates, and
+followed every factual number back to source text. Fund checks reconciled the
+HKD~1,000,000 allocation at the documented exchange-rate assumption, audited
+risk exposure and fees, and checked both the research and slide numbers against
+the recorded sources. These checks explain why the deliverables were accepted;
+they do not prove that an unobserved defect is impossible.
+
+\section{Failure Analysis}
+
+\subsection{Orchestration and tooling failures}
+
+The development record identifies 18 platform issues repaired across the six
+runs. They cluster into several architectural failure modes.
+
+\paragraph{Artifact handoff ambiguity.} A worker wrote a file without
+publishing it, and a reviewer guessed an artifact ID, causing a raw lookup
+failure. Listing published artifacts and returning available IDs converts this
+into an actionable handoff.
+
+\paragraph{Stale or missing evidence.} A root coordinator had no tool result of
+its own even though its children and their reviewers had evidence. The fix
+narrowly permits a root to cite independent review evidence from its own
+descendant subtree, while ordinary tasks retain strict evidence isolation.
+Reviewers can also legitimately cite a retrieved source ID or the published
+artifact they examined; unknown IDs remain errors.
+
+\paragraph{Action-format mistakes.} Models repeatedly emitted a tool name as
+the action type or called a filename an artifact ID. Valid errors now list
+allowed actions, distinguish file paths from artifact IDs, and provide a
+correct invocation form. This reduces wasted turns without accepting malformed
+actions.
+
+\paragraph{Dormant collaborators.} A waiting agent did not wake when a teammate
+sent a relevant message. Message delivery now wakes a waiting recipient when
+the task can proceed. Dependency tasks still wait for the dependency itself.
+\paragraph{Duplicate or competing work.} A manager delegated the same rewrite
+to several agents, producing multiple versions of one path, repeated reviews,
+and inconsistent evidence. Duplicate delegation is now refused. Failed
+duplicates are covered by an equivalent success, while an uncovered failure
+still blocks parent delivery. The final manifest permits only one selected
+version per output path.
+\paragraph{Silent malformed artifacts.} Syntax checking alone did not detect a
+second complete HTML document concatenated during chunked generation.
+Structural checks detect repeated document shells and scripts and block
+publication or finish until repaired.
+\paragraph{Transport and console reliability.} Model disconnects, gateway
+failures, and Windows GBK console output interrupted otherwise recoverable
+runs. Explicit transport fallbacks, bounded retries and deadlines, safe console
+printing, and durable resume make infrastructure failure visible without
+converting it to success.
+
+\subsection{Semantic output failures}
+
+The more consequential failures survived syntax checks and sometimes peer
+review.
+
+\begin{table*}[t]
+\centering
+\caption{Representative semantic failures found during development.}
+\label{tab:failures}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{0.10\textwidth}p{0.25\textwidth}p{0.31\textwidth}p{0.25\textwidth}@{}}
+\toprule
+Scenario & Observed defect & Why structural checks missed it & Correction evidence \\
+\midrule
+Software & Same-millisecond bookings reused IDs, so cancelling one removed all & Valid HTML and plausible code review did not execute time-dependent behavior & DOM behavior test reproduced the fault; unique IDs repaired it \\
+Software & Dashboard displayed a random ``cancellation rate'' & The page was syntactically valid but data had never been recorded & Persist cancellation events and compute the rate deterministically \\
+Newsroom & Headline implied a global 84\% finding came from HKUST & Body was qualified; title/body consistency is semantic & Human source check narrowed the headline \\
+Newsroom & Wrong venue, overstated false-positive claim, inconsistent source list & Citation presence is not citation correctness; revision changed body but missed references & Round-by-round source and cross-section checks \\
+Fund & Allocation totals, horizons, fees, and repeated passages contradicted one another & Prose can be internally inconsistent while Markdown is valid & Reconcile summary/body and numeric assumptions \\
+Fund & ``\$7.39B GPU-grade silicon'' appeared five times with a citation & Cited source discussed capacity, not that market size; syntax/review did not detect the unsupported number & Literal search over all 44 sources returned zero hits; figure removed and recomputation labelled \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The last example is particularly important. A precise number and a source
+marker can create an appearance of grounding while the number is absent from
+the cited text. Automated structural checks, exit status, independent review,
+and human acceptance therefore address different risks. They are complementary,
+not interchangeable.
+
+\subsection{What the failures imply}
+
+Three conclusions follow. First, deterministic validation is effective for
+protocol, path, evidence eligibility, syntax, and artifact integrity. Second,
+semantic consistency needs targeted checks such as count comparison, manifest
+checking, cross-reference consistency, and literal numeric traceability.
+Third, human gates should be placed where they can observe the real artifact;
+the trial's booking, dashboard, references, and fabricated figure were caught
+because a human inspected actual behavior or source text.
+
+\section{Memory Evolution}
+
+\subsection{Implemented mechanism}
+
+Each role writes lessons to a private append-only JSONL log. Review rejection
+stores concrete feedback for the owner. Approved child work stores a
+peer-approved lesson; accepted root work and human rejection store the
+corresponding acceptance label. Later retrieval uses keyword overlap against
+the current task description and returns at most six lessons to that same role.
+Every run stores hashes of memory files before and after execution.
+
+This provides an auditable basis for studying evolution. It does not establish
+that a stored lesson is true. The development reflection observed that a
+peer-approved memory entry could still be wrong, and the design document states
+that a real memory-gain experiment has not been conducted.
+
+\subsection{Final-test memory observations}
+
+\Pending{Insert final per-agent and per-run memory changes, retrieved lessons,
+observed reuse, corrections or harmful lessons, and before/after hash evidence.
+This report does not label a hash change as improvement.}
+
+\Pending{If a quantitative learning claim is required, report a matched
+cold-start versus retained-memory comparison with the same task order, model,
+data, and repeated independent groups; otherwise limit the conclusion to
+observed memory evolution.}
+
+\section{Final Test Set Results}
+
+\Pending{The closed Final Test Set, official task count and categories, input
+and output format, scoring rubric, time limits, retry and human-intervention
+rules, model allocation, and required submission interface are not yet known.
+No final performance number is reported in this draft.}
+
+\subsection{Final run manifest and aggregate results}
+
+\Pending{Insert frozen commit and configuration, run date, compliant model and
+search availability, runtime root, task coverage, overall completion rate,
+attempted success rate, subtask rate, duration distribution, human wait, model
+calls, and failure counts.}
+
+\subsection{Final per-task results}
+
+\Pending{Insert one row per official task with success, subtask count, elapsed
+time, human wait, retries/reviews, and failure category. Preserve failed and
+unstarted tasks in the denominator.}
+
+\subsection{Final failure discussion}
+
+\Pending{Add final failure cases with evidence, distinguish infrastructure,
+tool, orchestration, and semantic failures, and avoid generalizing from the
+development examples above.}
+
+\section{Threats to Validity and Limitations}
+
+The pilot is small: three scenarios, two sequential tasks each, one recorded
+trial, and one human-acceptance process. It cannot estimate variance across
+models or repeated runs. Human reviewers may differ in rigor and may be
+influenced by knowing the team's implementation. Self-recorded acceptance is
+not an instructor score.
+
+The development gateway is not yet a verified final compliance result. The
+current evaluator is suitable for the fixed Mid-test mapping and must be
+extended or reconfigured for a differently structured closed set. Raw runtime
+evidence is not public in Git. The scheduler is sequential, so elapsed time
+does not measure parallel-agent capability. Finally, completion and time do not
+measure every aspect of output quality or safety, and memory benefit requires a
+controlled comparison rather than more anecdotes.
+
+\section{Conclusion}
+
+At the inspected revision, Campus Collab has the control, isolation, logging,
+and reporting machinery required for a course multi-agent system. The
+six-task development trial is encouraging as engineering evidence: all six
+goals reached independent review and human acceptance, and successive failures
+led to concrete platform repairs. It is not the final result. Its long elapsed
+times, large human waits, near-budget fund runs, and serious semantic defects
+show why final evaluation must preserve failed attempts, separate development
+from formal evidence, and reserve final conclusions for the released data.
+
+\appendix
+\onecolumn
+\section{Team Contributions and Git History}
+
+\subsection{Reading the evidence}
+
+The screenshots in this appendix are captures of the public GitHub repository
+\url{https://github.com/GYR030913/NLP-Multiagent}. They were captured on 17
+December 2026 from the pages reachable at that time. The overall view is the
+\code{main} commit list. For each public contributor account, one merged pull
+request is shown as the representative team contribution. The PR page records
+the initiating account, merge target and source, merge status, number of
+commits, changed-file count, and date shown by GitHub. Legal names and course
+roles should be inserted by the team where the public account name is not the
+preferred display name.
+
+\begin{table}[h]
+\centering
+\caption{Public accounts and representative PR evidence shown below.}
+\small
+\begin{tabularx}{0.9\linewidth}{@{}l p{0.13\linewidth} X@{}}
+\toprule
+Public account & Representative PR & Visible area of contribution \\
+\midrule
+\texttt{GYR030913} & \#4 & Orchestration and benchmark integration \\
+\texttt{RongchuSun} & \#6 & Gradio human-in-the-loop and evaluation workbench \\
+\texttt{1guyiyi} & \#5 & Member-A orchestration, communication, and reliability \\
+\texttt{q9card} & \#7 & Scenario-run repairs, recovery, and stability \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent The PR pages are evidence of GitHub collaboration events. Git commits
+inside a PR can display different author or committer names from the account
+that initiated the PR; the screenshots below are presented without alteration.
+Additional PRs can be cited in prose, but the required concise evidence set is
+the overall history plus one representative page per member.
+
+\newpage
+\subsection{Overall repository commit history}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/git/overall-main-commits.png}
+\caption{Overall \code{main} commit history at the public repository.}
+\end{figure}
+
+\newpage
+\subsection{Member evidence: GYR030913, Pull Request \#4}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/git/GYR030913-pr4-overview.png}
+\caption{PR \#4: integration of orchestration with benchmark reporting.}
+\end{figure}
+
+\newpage
+\subsection{Member evidence: RongchuSun, Pull Request \#6}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/git/RongchuSun-pr6-overview.png}
+\caption{PR \#6: Gradio human-in-the-loop chat and evaluation workbench.}
+\end{figure}
+
+\newpage
+\subsection{Member evidence: 1guyiyi, Pull Request \#5}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/git/1guyiyi-pr5-overview.png}
+\caption{PR \#5: member-A orchestration, transport, and documentation work.}
+\end{figure}
+
+\newpage
+\subsection{Member evidence: q9card, Pull Request \#7}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/git/q9card-pr7-overview.png}
+\caption{PR \#7: scenario-tested fixes and runtime stability.}
+\end{figure}
+
+\end{document}
