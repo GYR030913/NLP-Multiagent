@@ -3,10 +3,39 @@
 This tracked directory preserves the final-exam run records retained on the
 `codex/final-benchmark` branch. It contains one accepted formal run for each
 supplied package, independently of the ignored local runtime directory.
-Packages 09 and 10 use separate groups with empty initial memory in
-`runtime/final_002`; neither group shares artifacts or memory with the other.
+Packages 08, 09, and 10 use separate groups with empty initial memory in
+`runtime/final_002`; no group shares artifacts or memory with another.
 Earlier local pilot attempts for package 10 were development work and are not
 part of these final records or their aggregate.
+
+## Package 08: Lost and Found Log
+
+- Group: `final_08_lost_and_found`
+- Run: `r1`
+- Status: completed and accepted by the requester
+- Implementation: offline Python 3 standard-library CLI using SQLite
+- Work subtasks: 2/2 completed
+- Model actions and calls: 112/360 and 112
+- Provider-reported tokens: 2,349,082
+- Elapsed run duration: 439.14 seconds
+- Requester wait: 61.417 seconds
+- Recorded requester decisions: one final acceptance
+- Action errors / model errors: 3 recovered action errors / 0
+- Fatal error: no
+- Action budget exhausted: no
+
+The accepted application contains five package source files, 17 standard-library
+unit tests, README run instructions, captured test evidence, and release notes.
+Requester-side clean reconstruction verified every published hash, 17/17 tests,
+the three-process persistence demonstration, zero third-party or network
+imports, and the complete claim/conflict/accept/reject/dispose CLI rule chain.
+
+Minor packaging caveat: `artifacts/a7/demo_persistence.py` is preserved in the
+complete export, but was not included in the root task's selected
+`delivery/r1/delivery_manifest.json`. The README mentions that demo command.
+The application itself, its unit tests, instructions, and rule evidence are
+included and runnable; this is a convenience-packaging omission rather than a
+rule, persistence, or security defect.
 
 ## Package 09: Reusable Cup Environmental Claim Fact-Check
 
@@ -69,13 +98,14 @@ final delivery after direct inspection of the produced files.
 
 ## Batch status
 
-The instructor catalog contains ten final packages. Packages 09 and 10 have
-been supplied and run. `final_exam_metrics.json` reports two accepted tasks
-out of ten expected packages (20%); the other eight are explicitly
+The instructor catalog contains ten final packages. Packages 08, 09, and 10
+have been supplied and run. `final_exam_metrics.json` reports three accepted
+tasks out of ten expected packages (30%); the other seven are explicitly
 `package_unavailable`. The attempted-task success rate for supplied packages
-is 100% (2/2). Across these two formal runs, the recorded totals are 100 model
-calls, 1,338,229 reported tokens, and 322.812 seconds of summed run duration.
-These are harness acceptance measurements, not instructor quality scores.
+is 100% (3/3). Across these three formal runs, the recorded totals are 212
+model calls, 3,687,311 reported tokens, and 761.952 seconds of summed run
+duration. These are harness acceptance measurements, not instructor quality
+scores.
 
 The earlier six-task mid-test benchmark remains a separate cohort and is not
 mixed into this denominator.

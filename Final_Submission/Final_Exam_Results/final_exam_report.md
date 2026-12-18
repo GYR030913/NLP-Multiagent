@@ -8,17 +8,17 @@ This harness metric is not an official instructor score.
 | Metric | Value |
 |---|---|
 | Expected instructor packages | 10 |
-| Instructor packages available locally | 2 |
-| Isolated groups prepared | 2 |
-| Started tasks | 2 |
-| Accepted tasks | 2 |
-| Completion rate over all expected tasks | 20.00% |
+| Instructor packages available locally | 3 |
+| Isolated groups prepared | 3 |
+| Started tasks | 3 |
+| Accepted tasks | 3 |
+| Completion rate over all expected tasks | 30.00% |
 | Attempted-task success rate | 100.00% |
-| Completed work subtasks | 3/3 |
-| Sum of run durations (seconds) | 322.812 |
-| Human wait (seconds) | 19.807 |
-| Model calls | 100 |
-| Reported tokens | 1338229 |
+| Completed work subtasks | 5/5 |
+| Sum of run durations (seconds) | 761.952 |
+| Human wait (seconds) | 81.224 |
+| Model calls | 212 |
+| Reported tokens | 3687311 |
 
 ## Per-package results
 
@@ -31,7 +31,7 @@ This harness metric is not an official instructor score.
 | 05 | fund | Simulated Portfolio Adjustment | not supplied | package_unavailable | N/A | False | N/A |
 | 06 | fund | Retirement Withdrawal Plan | not supplied | package_unavailable | N/A | False | N/A |
 | 07 | software | Workshop Registration System | not supplied | package_unavailable | N/A | False | N/A |
-| 08 | software | Lost and Found Log | not supplied | package_unavailable | N/A | False | N/A |
+| 08 | software | Lost and Found Log | available | completed | r1 | True | 2/2 |
 | 09 | newsroom | Reusable Cup Environmental Claim Fact-Check | available | completed | r1 | True | 2/2 |
 | 10 | newsroom | Campus Clinic Cost Briefing | available | completed | r1 | True | 1/1 |
 

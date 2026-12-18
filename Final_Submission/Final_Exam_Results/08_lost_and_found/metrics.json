@@ -1,0 +1,38 @@
+{
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "completed",
+      "success": true,
+      "duration_seconds": 439.14,
+      "human_wait_seconds": 61.417,
+      "subtasks_total": 2,
+      "subtasks_completed": 2,
+      "subtask_completion_rate": 1.0,
+      "fatal_error": false,
+      "model_calls": 112,
+      "actions_used": 112,
+      "max_actions": 360,
+      "budget_exhausted": false,
+      "reported_tokens": 2349082,
+      "provider": "newapi",
+      "model": "t2_deepseek-v4-1-flash-1017_fp8_1m",
+      "memory_before": {},
+      "memory_after": {
+        "agents\\dev\\memory.jsonl": "a8eebefa12c5397acbe3816cea785c6a37297e69fb1a32c72535008183a0eace",
+        "agents\\lead\\memory.jsonl": "19a92ca8856bb73dc94cecc583f1ecc36f2c985f79a9f9a2dbe96e5d1664edbd",
+        "agents\\release\\memory.jsonl": "d66c1f4c38fa9295f1b32bad0d87d4b1b9094decbb5eab09dc22331eda5bdc24"
+      }
+    }
+  ],
+  "total_runs": 1,
+  "completed_runs": 1,
+  "task_completion_rate": 1.0,
+  "total_subtasks": 2,
+  "completed_subtasks": 2,
+  "subtask_completion_rate": 1.0,
+  "total_duration_seconds": 439.14,
+  "average_duration_seconds": 439.14,
+  "total_human_wait_seconds": 61.417,
+  "measurement": "Overall success requires independent review and human acceptance. Unfinished runs count as not completed. Global subtask completion rate is weighted by the number of delegated work subtasks. Private runs are excluded."
+}

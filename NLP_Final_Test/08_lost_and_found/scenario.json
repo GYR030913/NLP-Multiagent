@@ -1,0 +1,15 @@
+{
+  "suite": "final_exam",
+  "package_id": "08",
+  "title": "Lost and Found Log",
+  "team": "software",
+  "expected_tasks": 1,
+  "policy": {
+    "disabled_tools": [
+      "web.search",
+      "web.fetch",
+      "git.push"
+    ],
+    "instructions": "Build an offline local application using only the chosen language's standard library or tools already present. Do not download packages or call external services. Records must persist across application restarts."
+  }
+}
