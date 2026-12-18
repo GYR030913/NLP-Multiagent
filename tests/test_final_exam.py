@@ -22,9 +22,25 @@ PACKAGE = DATA / "10_clinic_cost_briefing"
 
 
 class FinalPackageTests(unittest.TestCase):
+    def test_system_prompt_forbids_null_reviewer_on_finish(self):
+        scenario = load_scenario(PACKAGE)
+        prompt = system_prompt(scenario["roles"]["chief_editor"])
+        self.assertIn("Never omit reviewer", prompt)
+        self.assertIn("null, None", prompt)
+        self.assertIn("actual role ID", prompt)
+        self.assertIn("one implementer, one independent QA review", prompt)
+        self.assertIn("Do not add a separate release review", prompt)
+
     def test_instructor_package_format_is_loaded_without_changing_prompts(self):
         packages = discover(DATA)
-        self.assertEqual([path.name for path in packages], [PACKAGE.name])
+        self.assertEqual(
+            [path.name for path in packages],
+            [
+                "08_lost_and_found",
+                "09_reusable_cups_fact_check",
+                "10_clinic_cost_briefing",
+            ],
+        )
         scenario = load_scenario(PACKAGE)
         self.assertEqual(
             set(scenario["roles"]),
@@ -64,16 +80,16 @@ class FinalEvaluationTests(unittest.TestCase):
             runtime = Path(temp) / "final_001"
             empty = evaluate_final_exam(runtime, DATA)
             self.assertEqual(empty["expected_tasks"], 10)
-            self.assertEqual(empty["available_packages"], 1)
+            self.assertEqual(empty["available_packages"], 3)
             self.assertEqual(empty["started_tasks"], 0)
             self.assertEqual(empty["completion_rate"], 0)
             self.assertEqual(empty["tasks"][0]["status"], "package_unavailable")
             self.assertEqual(empty["tasks"][9]["status"], "not_started")
 
-            first = prepare(runtime, DATA)
+            first = prepare(runtime, DATA, ["10"])
             self.assertEqual(len(first), 1)
             self.assertEqual(first[0]["action"], "created")
-            second = prepare(runtime, DATA)
+            second = prepare(runtime, DATA, ["10"])
             self.assertEqual(second[0]["action"], "preserved")
 
             store = Store(runtime, first[0]["group"])

@@ -122,7 +122,7 @@ TOOL_NAMES = (
 
 TOOL_HELP = '''
 Use {"type":"tool","name":NAME,"args":{...}}. Available tools:files.list {} ; files.read {path}; files.write {path,content}; files.delete {path} [human approval].
-files.append {path,content} appends to an existing text file; split large files into smaller actions.
+files.append {path,content} appends to a text file, creating it when absent; split large files into smaller actions.
 files.replace {path,old,new,expected_count:1} performs a small exact edit. Prefer it to rewriting large files.
 code.run {argv:["python","-m","unittest","discover"],timeout:60} [isolated Docker; no network].
 ui.check {path:"app.py or page.html or client.js"} [static Node --check; does not execute target code].
@@ -171,10 +171,12 @@ class Tools:
             safe_path(root, args['path'], True).unlink()
             return {'deleted': args['path']}
         if name == 'files.append':
-            path = safe_path(root, args['path'], True)
+            path = safe_path(root, args['path'])
             content = args['content']
-            if not isinstance(content, str) or path.stat().st_size + len(content.encode('utf-8')) > 256000:
+            existing_size = path.stat().st_size if path.is_file() else 0
+            if not isinstance(content, str) or existing_size + len(content.encode('utf-8')) > 256000:
                 raise ValueError('Appended file must remain text and at most 256 KB')
+            path.parent.mkdir(parents=True, exist_ok=True)
             with path.open('a', encoding='utf-8') as handle:
                 handle.write(content)
             return {'path': args['path'], 'bytes': path.stat().st_size}

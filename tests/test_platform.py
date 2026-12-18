@@ -297,8 +297,20 @@ class PlatformTests(unittest.TestCase):
         self.tool(self.root, 'files.write', path='part.txt', content='first\n')
         self.tool(self.root, 'files.append', path='part.txt', content='second\n')
         self.assertEqual(self.tools.execute(self.engine.state, 'lead', 'files.read', {'path': 'part.txt'}), 'first\nsecond\n')
-        with self.assertRaises(ValueError):
-            self.tools.execute(self.engine.state, 'dev', 'files.append', {'path': 'part.txt', 'content': 'no'})
+        self.tool(self.root, 'files.append', path='notes/new.txt', content='created by append\n')
+        self.assertEqual(
+            self.tools.execute(self.engine.state, 'lead', 'files.read', {'path': 'notes/new.txt'}),
+            'created by append\n',
+        )
+        self.tools.execute(self.engine.state, 'dev', 'files.append', {'path': 'part.txt', 'content': 'separate'})
+        self.assertEqual(
+            self.tools.execute(self.engine.state, 'lead', 'files.read', {'path': 'part.txt'}),
+            'first\nsecond\n',
+        )
+        self.assertEqual(
+            self.tools.execute(self.engine.state, 'dev', 'files.read', {'path': 'part.txt'}),
+            'separate',
+        )
 
     def test_exact_replacement_avoids_rewriting_a_large_file(self):
         self.tool(self.root, 'files.write', path='page.txt', content='before\nTARGET\nafter\n')
