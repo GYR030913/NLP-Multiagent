@@ -1,10 +1,37 @@
-# Final-exam run result
+# Final-exam run results
 
-This tracked directory is the sole final-exam run record retained on the
-`codex/final-benchmark` branch. It preserves the optimized run from
-`runtime/final_002` independently of the ignored local runtime directory.
-Earlier local pilot attempts were development work and are not part of this
-final record or its aggregate.
+This tracked directory preserves the final-exam run records retained on the
+`codex/final-benchmark` branch. It contains one accepted formal run for each
+supplied package, independently of the ignored local runtime directory.
+Packages 09 and 10 use separate groups with empty initial memory in
+`runtime/final_002`; neither group shares artifacts or memory with the other.
+Earlier local pilot attempts for package 10 were development work and are not
+part of these final records or their aggregate.
+
+## Package 09: Reusable Cup Environmental Claim Fact-Check
+
+- Group: `final_09_reusable_cups_fact_check`
+- Run: `r1`
+- Status: completed and accepted by the requester
+- Verdict: **Misleading** under the stated five-point scale, for campus
+  students as the intended readers
+- Work subtasks: 2/2 completed
+- Model actions and calls: 58/360 and 58
+- Provider-reported tokens: 914,604
+- Elapsed run duration: 227.737 seconds
+- Requester wait: 11.746 seconds
+- Recorded requester decisions: one final acceptance
+- Action errors / model errors: 1 recovered metadata error / 0
+- Fatal error: no
+- Action budget exhausted: no
+
+The accepted artifact is `factcheck_reusable_cups.md`. It contains the
+400–500-word fact-check, compact comparison table, separate greenhouse-gas
+and water/waste analysis, and 80–120-word social summary. The complete
+platform export is under `09_reusable_cups_fact_check/`; its requester
+decision is documented in `requester_interactions.md`. The single recovered
+action error occurred in reviewer metadata before publication of the final
+artifact and did not require rewriting the record.
 
 ## Package 10: Campus Clinic Cost Briefing
 
@@ -42,12 +69,13 @@ final delivery after direct inspection of the produced files.
 
 ## Batch status
 
-The instructor catalog contains ten final packages. Only package 10 was
-supplied and run. `final_exam_metrics.json` reports one accepted task out of
-ten expected packages (10%); the other nine are explicitly
+The instructor catalog contains ten final packages. Packages 09 and 10 have
+been supplied and run. `final_exam_metrics.json` reports two accepted tasks
+out of ten expected packages (20%); the other eight are explicitly
 `package_unavailable`. The attempted-task success rate for supplied packages
-is 100% (1/1). These are harness acceptance measurements, not instructor
-quality scores.
+is 100% (2/2). Across these two formal runs, the recorded totals are 100 model
+calls, 1,338,229 reported tokens, and 322.812 seconds of summed run duration.
+These are harness acceptance measurements, not instructor quality scores.
 
 The earlier six-task mid-test benchmark remains a separate cohort and is not
 mixed into this denominator.

@@ -8,17 +8,17 @@ This harness metric is not an official instructor score.
 | Metric | Value |
 |---|---|
 | Expected instructor packages | 10 |
-| Instructor packages available locally | 1 |
-| Isolated groups prepared | 1 |
-| Started tasks | 1 |
-| Accepted tasks | 1 |
-| Completion rate over all expected tasks | 10.00% |
+| Instructor packages available locally | 2 |
+| Isolated groups prepared | 2 |
+| Started tasks | 2 |
+| Accepted tasks | 2 |
+| Completion rate over all expected tasks | 20.00% |
 | Attempted-task success rate | 100.00% |
-| Completed work subtasks | 1/1 |
-| Sum of run durations (seconds) | 95.075 |
-| Human wait (seconds) | 8.061 |
-| Model calls | 42 |
-| Reported tokens | 423625 |
+| Completed work subtasks | 3/3 |
+| Sum of run durations (seconds) | 322.812 |
+| Human wait (seconds) | 19.807 |
+| Model calls | 100 |
+| Reported tokens | 1338229 |
 
 ## Per-package results
 
@@ -32,7 +32,7 @@ This harness metric is not an official instructor score.
 | 06 | fund | Retirement Withdrawal Plan | not supplied | package_unavailable | N/A | False | N/A |
 | 07 | software | Workshop Registration System | not supplied | package_unavailable | N/A | False | N/A |
 | 08 | software | Lost and Found Log | not supplied | package_unavailable | N/A | False | N/A |
-| 09 | newsroom | Reusable Cup Environmental Claim Fact-Check | not supplied | package_unavailable | N/A | False | N/A |
+| 09 | newsroom | Reusable Cup Environmental Claim Fact-Check | available | completed | r1 | True | 2/2 |
 | 10 | newsroom | Campus Clinic Cost Briefing | available | completed | r1 | True | 1/1 |
 
 ## Measurement

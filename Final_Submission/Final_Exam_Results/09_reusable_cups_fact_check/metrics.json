@@ -1,0 +1,37 @@
+{
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "completed",
+      "success": true,
+      "duration_seconds": 227.737,
+      "human_wait_seconds": 11.746,
+      "subtasks_total": 2,
+      "subtasks_completed": 2,
+      "subtask_completion_rate": 1.0,
+      "fatal_error": false,
+      "model_calls": 58,
+      "actions_used": 58,
+      "max_actions": 360,
+      "budget_exhausted": false,
+      "reported_tokens": 914604,
+      "provider": "newapi",
+      "model": "t2_deepseek-v4-1-flash-1017_fp8_1m",
+      "memory_before": {},
+      "memory_after": {
+        "agents\\chief_editor\\memory.jsonl": "688f5d2516e7552511f2743ad88be72685d5a09e03a56a7ee2d9310b63e6d31d",
+        "agents\\fact_checker\\memory.jsonl": "c7fef987d00ac233f4bdf63f206b40b0e25b7c4d62435616514e110b4c4e73d9"
+      }
+    }
+  ],
+  "total_runs": 1,
+  "completed_runs": 1,
+  "task_completion_rate": 1.0,
+  "total_subtasks": 2,
+  "completed_subtasks": 2,
+  "subtask_completion_rate": 1.0,
+  "total_duration_seconds": 227.737,
+  "average_duration_seconds": 227.737,
+  "total_human_wait_seconds": 11.746,
+  "measurement": "Overall success requires independent review and human acceptance. Unfinished runs count as not completed. Global subtask completion rate is weighted by the number of delegated work subtasks. Private runs are excluded."
+}
