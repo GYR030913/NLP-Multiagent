@@ -1,0 +1,21 @@
+{
+  "run": "r1",
+  "human_accepted": true,
+  "files": [
+    {
+      "path": "briefing.md",
+      "id": "a1",
+      "sha256": "e1e933775902ab935f7c7808aebce1caaed5ed82f79bd7304cebd398081bb35c"
+    },
+    {
+      "path": "fees.md",
+      "id": "a2",
+      "sha256": "21d03ab16d9de99b031e675b8490bd6d8c04f681956d2a5ca5b219f52cd42e78"
+    },
+    {
+      "path": "social.md",
+      "id": "a3",
+      "sha256": "5052d87ffe716322bc33b64059dd852c88069b549e2a12710db00600e49506b3"
+    }
+  ]
+}

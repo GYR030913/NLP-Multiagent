@@ -1,0 +1,3 @@
+# Social post (MOCK DRAFT)
+
+Before your first Health Service visit (mock materials only): check whether you count as a full-time or part-time student, since the mock fee list shows different consultation figures. Confirm whether your prescribed medicine is "basic" or "other", ask what laboratory tests will cost, and remember dental and physiotherapy fees are listed only as "to be announced". Full-time local and non-local students are auto-enrolled for 80% reimbursement of other medicines and lab tests, capped at HKD 2,000 per academic year, with 90-day claims; exchange students are not enrolled and need their own insurance. Part-time insurance status is unclear. All figures are mock and illustrative, not published fees.
