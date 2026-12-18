@@ -1,7 +1,7 @@
 # Final-exam run results
 
 This tracked directory preserves the final-exam run records retained on the
-`codex/final-benchmark` branch. It contains one accepted formal run for each
+`final-benchmark` branch. It contains one accepted formal run for each
 supplied package, independently of the ignored local runtime directory.
 Packages 08, 09, and 10 use separate groups with empty initial memory in
 `runtime/final_002`; no group shares artifacts or memory with another.
