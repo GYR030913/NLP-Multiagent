@@ -162,6 +162,7 @@ runtime/<group>/
 
 ## 6. 项目文档
 
+- [老师期末十题测试集：运行手册与当前准备状态](docs/final-benchmark.md)
 - [成员 A 工作与分支报告（先读）](docs/member-a-work-report.md)
 - [场景实测报告与平台修复记录](docs/scenario-runs-and-platform-fixes.md)
 - [架构与边界](docs/architecture.md)

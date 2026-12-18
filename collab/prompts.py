@@ -66,5 +66,23 @@ published artifact it examined by its artifact ID, for example a2.
 '''
 
 
-def system_prompt(role):
-    return SYSTEM + '\nCurrent UTC date: ' + datetime.now(timezone.utc).date().isoformat() + '\nIdentity: ' + role['prompt'] + '\n' + TOOL_HELP
+def system_prompt(role, policy=None):
+    policy = policy or {}
+    disabled = policy.get('disabled_tools', [])
+    constraint = ''
+    if disabled:
+        constraint = (
+            '\nTask policy (overrides the general tool help): disabled tools are '
+            + ', '.join(disabled)
+            + '. Do not invoke them. The harness rejects calls to them.\n'
+        )
+    instructions = policy.get('instructions', '')
+    if instructions:
+        constraint += 'Additional task constraint: ' + str(instructions) + '\n'
+    return (
+        SYSTEM
+        + '\nCurrent UTC date: ' + datetime.now(timezone.utc).date().isoformat()
+        + '\nIdentity: ' + role['prompt']
+        + '\n' + TOOL_HELP
+        + constraint
+    )

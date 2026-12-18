@@ -38,7 +38,9 @@ class Engine:
     def create(store, scenario):
         if store.state_path.exists():
             raise ValueError('Group already exists; reuse it for the second task')
+        policy = scenario.get('metadata', {}).get('policy', {})
         state = {'version': 1, 'scenario': scenario, 'roles': scenario['roles'], 'created_at': now(),
+                 'policy': policy,
                  'tasks': {}, 'runs': {}, 'events': [], 'requests': {}, 'queue': [],
                  'artifacts': {}, 'sources': {}}
         store.save(state)
@@ -175,6 +177,7 @@ class Engine:
                 'recent_events': messages[-60:], 'artifacts': {} if task['private'] else self.state['artifacts'],
                 'sources': [{k: v for k, v in item.items() if k != 'text'} for item in self.state['sources'].values()
                             if not item.get('private') or item['agent'] == agent],
+                'task_policy': self.state.get('policy', {}),
                 'memory': self.store.recall(agent, task['description']),
                 'run_budget': {'actions_used': int(self.state['runs'][task['run']].get('actions_used', 0)),
                                'max_actions': int(self.state['runs'][task['run']].get('max_actions', self.config.max_run_actions))},
@@ -211,7 +214,8 @@ class Engine:
             run['actions_used'] = actions_used + 1
             run['model_calls'] += 1
             try:
-                action = self.client.generate([{'role': 'system', 'content': system_prompt(self.state['roles'][task['owner']])},
+                action = self.client.generate([{'role': 'system', 'content': system_prompt(
+                    self.state['roles'][task['owner']], self.state.get('policy'))},
                        {'role': 'user', 'content': json.dumps(self.context(task), ensure_ascii=False)}])
                 run['tokens'] += int(getattr(self.client, 'usage', {}).get('total_tokens', 0))
                 if stop_requested and stop_requested():
@@ -519,6 +523,11 @@ class Engine:
         return False
 
     def execute_tool(self, task, action):
+        disabled = self.state.get('policy', {}).get('disabled_tools', [])
+        if action['name'] in disabled:
+            raise ValueError(
+                'Tool disabled by this task policy: ' + action['name']
+            )
         prior_sources = set(self.state['sources'])
         result = self.tools.execute(self.state, task['owner'], action['name'], action.get('args', {}))
         for source_id in set(self.state['sources']) - prior_sources:
