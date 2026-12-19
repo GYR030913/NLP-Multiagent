@@ -1,4 +1,4 @@
-# Final evaluation results
+# Optional Evaluation Questions
 
 Evaluation date: 19 December 2026.
 
@@ -52,7 +52,7 @@ From the repository root, with Docker Desktop running and the local sandbox imag
 already built, use PowerShell:
 
 ```powershell
-$equipmentSource = (Resolve-Path 'evaluation/final_20261219/deliverables/equipment').Path
+$equipmentSource = (Resolve-Path 'evaluation/optional_evaluation_questions/deliverables/equipment').Path
 docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 512m --cpus 1 --pids-limit 128 --tmpfs /tmp:rw,nosuid,size=128m --mount "type=bind,source=$equipmentSource,target=/workspace,readonly" --workdir /workspace campus-collab-sandbox:local python -B -m unittest discover -s tests -v
 ```
 

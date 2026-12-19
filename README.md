@@ -8,10 +8,10 @@
 
 | 查看内容 | 入口 |
 |---|---|
-| 十题结果、交付文件和已知局限 | [最终评估汇总](evaluation/final_20261219/README.md) |
-| 指定课堂题：设备借用系统 | [应用、运行说明和测试](evaluation/final_20261219/deliverables/equipment/README.md) |
-| 原始产物 ID 与 SHA-256 清单 | [manifest.json](evaluation/final_20261219/manifest.json) |
-| 十题最终状态 | [status.json](evaluation/final_20261219/status.json) |
+| 十题结果、交付文件和已知局限 | [最终评估汇总](evaluation/optional_evaluation_questions/README.md) |
+| 指定课堂题：设备借用系统 | [应用、运行说明和测试](evaluation/optional_evaluation_questions/deliverables/equipment/README.md) |
+| 原始产物 ID 与 SHA-256 清单 | [manifest.json](evaluation/optional_evaluation_questions/manifest.json) |
+| 十题最终状态 | [status.json](evaluation/optional_evaluation_questions/status.json) |
 | 平台源代码与测试 | [collab/](collab/) · [tests/](tests/) |
 | 可选 Gradio 界面 | [界面运行说明](docs/ui.md) |
 
@@ -22,7 +22,7 @@
 设备借用交付是命令行应用，没有图形界面。以下命令仅运行交付的标准库测试，不调用模型 API：
 
 ```powershell
-Push-Location evaluation/final_20261219/deliverables/equipment
+Push-Location evaluation/optional_evaluation_questions/deliverables/equipment
 try {
     python -B -m unittest discover -s tests -v
 } finally {
@@ -30,7 +30,7 @@ try {
 }
 ```
 
-运行应用和创建演示数据前先阅读该目录的 README；`seed` 会重置指定数据目录。断网 Docker 复测命令见[最终评估汇总](evaluation/final_20261219/README.md)。
+运行应用和创建演示数据前先阅读该目录的 README；`seed` 会重置指定数据目录。断网 Docker 复测命令见[最终评估汇总](evaluation/optional_evaluation_questions/README.md)。
 
 ## 1. 环境配置
 
