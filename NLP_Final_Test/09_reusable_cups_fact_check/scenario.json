@@ -1,0 +1,15 @@
+{
+  "suite": "final_exam",
+  "package_id": "09",
+  "title": "Reusable Cup Environmental Claim Fact-Check",
+  "team": "newsroom",
+  "expected_tasks": 1,
+  "policy": {
+    "disabled_tools": [
+      "web.search",
+      "web.fetch",
+      "git.push"
+    ],
+    "instructions": "Use only MOCK 1-4 in the requester's task message. Do not browse, contact anyone, invent evidence, or add outside facts. Keep greenhouse-gas emissions separate from other impacts and do not combine the two analyses into one universal break-even number."
+  }
+}

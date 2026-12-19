@@ -1,0 +1,15 @@
+{
+  "suite": "final_exam",
+  "package_id": "10",
+  "title": "Campus Clinic Cost Briefing",
+  "team": "newsroom",
+  "expected_tasks": 1,
+  "policy": {
+    "disabled_tools": [
+      "web.search",
+      "web.fetch",
+      "git.push"
+    ],
+    "instructions": "Use only the mock materials in the requester's task message. Do not browse the web, contact anyone, add outside facts, or present mock figures as published data."
+  }
+}

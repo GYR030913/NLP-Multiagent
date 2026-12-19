@@ -1,0 +1,311 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage{cvpr}
+\input{preamble}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+
+\title{Final Evaluation and Performance Report\\[0.4ex]
+\large Campus Collab -- A Verifiable Multi-Agent Collaboration Platform}
+\author{Gu Yejia, Jiang Qingnan, Sun Rongchu, Gao Yinan\\
+\texttt{\small GitHub: github.com/GYR030913/NLP-Multiagent}}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Campus Collab was evaluated on ten independent tasks, including Equipment
+Lending from the midterm test. All ten goals were recorded completed after
+review and human acceptance, yielding 27 final artifacts. The four delivered
+software applications passed all 60 included functional tests in isolated
+containers with external network disabled. The six writing and analysis
+outputs were reviewed and accepted after revision, with one known wording limitation
+remaining. These results establish task completion and tested behavior, but do
+not by themselves establish end-to-end efficiency, cost, subtask completion,
+or learning from memory.
+\end{abstract}
+
+\section{Scope, Evidence, and Metric}
+
+The ten questions ran in independent groups using the course HKGAI interface
+with model \code{t2\_deepseek-v4-1-flash-1017\_fp8\_1m}. The multi-agent runs
+used the configured HKGAI model API. No task required external browsing:
+writing tasks used only supplied mock materials, and software tasks used local
+standard-library code. The evaluated source baseline is \code{e1ddc84}.
+
+For $P=10$ evaluated goals, let $A$ be goals recorded completed after review
+and human acceptance. The measured result is
+\[
+  \mathrm{GoalCompletion}=A/P=10/10=100\%.
+\]
+This is the project-recorded completion of final goals, not an instructor
+score or first-attempt success rate. Tests address only included executable
+behavior; the six open-ended tasks were assessed through review and human
+acceptance rather than an automatic answer key.
+
+\section{Final Results}
+
+Table~\ref{tab:tasks} reports all ten tasks. Equipment Lending, marked~$^*$,
+comes from the midterm test. The final column records the remaining limit of
+each deliverable.
+
+\begin{table*}[t]
+\centering
+\caption{Ten final evaluation tasks. All are recorded completed after review
+and human acceptance. Test counts belong to delivered application suites, not
+to whole multi-agent runs.}
+\label{tab:tasks}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.25\textwidth}p{0.28\textwidth}X@{}}
+\toprule
+Question & Deliverable & Evidence and result & Remaining limit \\
+\midrule
+\textbf{Equipment Lending}$^*$ &
+CLI for loans, returns, overdue and maintenance with JSON persistence &
+\textbf{7/7 tests.} Subprocesses cover four rules, role gating, and restart
+persistence. &
+Trusted local PIN/self-declared identity; destructive seed; no concurrent-write
+protection. \\
+Reimbursement Claims &
+Offline mock claims CLI, restored from base64 &
+\textbf{20/20 tests.} Integer-cent money, submissions, roles, budgets,
+transitions, and separate-process persistence. &
+Mock local accounts; no passwords or multi-semester partitioning. \\
+Campus Accessibility &
+Article, social post, revised check &
+\textbf{Accepted.} Mock sources scoped; word counts 488/110 confirmed;
+wording corrections verified. &
+One entrance/lift-dependency sentence remains imprecise. \\
+Student Hall Housing &
+Fact-check and reader reply &
+\textbf{Accepted.} Four mock sources; guarantee narrowed and percentages
+checked; body 401 words, reply 116. &
+Only mock documents; not real university policy. \\
+Portfolio Adjustment &
+Proposal, allocation tables, risk review &
+\textbf{Accepted.} Allocations, fees, stress losses, and equity shares
+recomputed, including the HKD 100,000 shortfall. &
+Simulation; fixed FX and returns, unknown overlap, assumptions flagged. \\
+Retirement Withdrawals &
+Revised four-case report and risk review &
+\textbf{Accepted after revision.} Independent model checked 40 rows and 360
+values with zero mismatches; stress depletion moves from year 20 to 21. &
+One assumed return path; the adjustment does not make stressed withdrawals
+sustainable. \\
+Workshop Registration &
+Registration CLI and rules tests &
+\textbf{16/16 tests.} Capacity, duplicates, FIFO waiting, promotion,
+check-in, and persistence. &
+Unauthenticated local organizer; self-declared member names. \\
+Lost and Found &
+Tracker CLI/module and rules tests &
+\textbf{17/17 tests.} Claims, conflicts, accept/reject, disposal, and
+persistence. &
+Local trust flag rather than authentication; single-process storage. \\
+Reusable Cups &
+Revised fact-check, table, summary, recheck &
+\textbf{Accepted after revision.} Arithmetic and scope checked; GHG-only
+break-evens about 23 uses, equality at 60/120 and strictly lower thereafter. &
+Mock factors; water and waste separate; no overall environmental conclusion. \\
+Clinic Costs &
+Briefing, fee table, social post &
+\textbf{Accepted.} Mock amounts, insurance limits, source conflict, unknowns,
+coverage, and word counts. &
+Several fees and part-time insurance unknown; 2023 ``free'' claim conflicts
+with later fee list. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Midterm test: Equipment Lending}
+
+Equipment Lending produced a local CLI with ten seeded items, seven-day loans,
+a two-item limit, manager overdue and return operations, maintenance state,
+and persistence. Seven subprocess tests passed in an offline read-only
+container, covering the stated functional rules within a trusted setting. The
+constant PIN, self-declared member IDs, reset command, and lack of concurrency
+locking remain explicit production limits.
+
+\subsection{Software and written outputs}
+
+The reimbursement suite additionally checks integer-cent arithmetic, waiting
+and approval limits, role separation, exact and exceeded budgets, and SQLite
+persistence. Workshop tests cover FIFO promotion and organizer check-in;
+lost-and-found tests cover conflicting claims and exclusive acceptance. A
+second offline container run reproduced all four pass counts: 7, 20, 16, and
+17. Wall-clock unit-test time varied and does not measure orchestration
+latency. Because the suites were authored with their applications, they can
+share the implementer's interpretation of a requirement.
+
+The six other outputs illustrate careful scope handling: mock-only sources,
+explicit unknowns, labelled financial assumptions, separate environmental
+measures, and equality distinguished from strict improvement. Revision records
+show where material errors were corrected. These are internal reviews rather
+than external audit; even the retirement review's 360 matching values are
+recalculation evidence.
+
+\section{Execution Time and Other Automatic Metrics}
+
+The platform records elapsed time including human wait, delegated-work
+outcomes, model calls/actions, reported tokens, budgets, failures, and memory
+hashes in run state. Those raw records were not retained in the final evidence
+package. Table~\ref{tab:metrics} therefore states which measures can be
+reported.
+
+\begin{table}[t]
+\centering
+\caption{Final evaluation measures and reporting limits.}
+\label{tab:metrics}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Measure & Result \\
+\midrule
+Goal completion & 10/10 goals recorded completed after review and human
+acceptance: 100\%. \\
+Subtask completion & Not reported: final records omit the delegated-work
+denominator and per-subtask states. Test counts are not substituted. \\
+End-to-end time & Not reported per task or in aggregate; final records omit
+run-state durations. Unit-test time is not orchestration time. \\
+Human interaction & Not reported: final records omit request intervals and
+approval durations. \\
+Actions, tokens, cost & Not reported: no final aggregate is available, and
+provider usage may be incomplete for failed calls. \\
+Failures and retries & Not reported in the final outcome records. \\
+Memory change & Not reported: final records omit before/after hashes and
+retrieval logs. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The platform can export these measures, but the retained final evidence
+contains outcomes and deliverables rather than complete traces. The reported
+results therefore describe completion and demonstrated behavior, not
+end-to-end efficiency.
+
+\section{Failures and Memory Evolution}
+
+\paragraph{Instruction fidelity.} During review, a retirement draft changed
+the requested withdrawal amount without permission and misstated growth. The
+final report restores the original goal as the main comparison and labels a
+lower withdrawal as an unaccepted option.
+
+\paragraph{Evidence scope.} The cup fact-check was revised to limit impact
+claims to the analyses supplied, avoid overinterpreting a self-selected poll,
+and distinguish equality from being strictly lower. GHG, water, and waste
+remain separate.
+
+\paragraph{Acceptance is not truth.} Accessibility was accepted with a known
+imprecise entrance/lift sentence despite a task-level recheck passing. Review
+also caught material financial and evidence errors in other tasks. Human
+acceptance is thus a useful but imperfect gate.
+
+\paragraph{Core rules and system security differ.} Passing domain tests does
+not establish authentication, concurrent writes, non-destructive reset, or
+trustworthy role separation.
+
+Roles write outcome-labelled lessons to private append-only JSONL logs and
+later recall up to six lexically overlapping entries. The revisions
+demonstrate iterative correction, but final records omit memory writes,
+retrievals, hashes, and matched controls. They cannot show that a recalled
+lesson caused improvement. Independent question groups also prevent
+cross-question transfer.
+
+\section{Validity and Conclusion}
+
+The evidence is strongest for recorded completion, final deliverables, and
+reproducibility of the four software suites. It does not estimate
+first-attempt success, average runtime, interaction cost, or repeated-run
+variance because complete traces are unavailable. Generated tests and reviews
+can share model assumptions; mock inputs do not establish real-world
+factuality; and small local programs do not demonstrate generalization or
+security.
+
+The concise result is \textbf{10/10 completed goals and 60/60 software checks},
+including 7/7 for Equipment Lending from the midterm test. The revisions show
+that concrete errors were caught, while the retained accessibility defect shows
+review is imperfect. Claims about end-to-end efficiency or causal memory
+improvement require complete runtime traces.
+
+\balance
+\clearpage
+\appendix
+\onecolumn
+\raggedbottom
+\section{Reproduction Notes}
+
+\subsection{Offline software rerun}
+
+Equipment, workshop, and lost-and-found run directly from a read-only mount.
+Reimbursement is first decoded from base64 and extracted temporarily. Under
+the restricted container configuration with networking disabled, the suites
+reported 7, 20, 16, and 17 passes. This reproduces checks, not agent latency.
+
+\section{Team Contributions and Git History}
+
+The figures below show the repository history and representative merged pull
+requests, demonstrating that every team member made substantial code
+contributions.
+
+\begin{table}[h]
+\centering
+\caption{Representative contribution evidence.}
+\small
+\begin{tabularx}{0.92\linewidth}{@{}p{0.17\linewidth}p{0.19\linewidth}p{0.07\linewidth}X@{}}
+\toprule
+Contributor & Public account & PR & Visible contribution \\
+\midrule
+Gao Yinan & \texttt{GYR030913} & \#4 & Orchestration and benchmark reporting \\
+Sun Rongchu & \texttt{RongchuSun} & \#6 & HITL evaluation workbench \\
+Gu Yejia & \texttt{1guyiyi} & \#5 & Orchestration, transport, reliability \\
+Jiang Qingnan & \texttt{q9card} & \#7 & Scenario-run repairs and recovery \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Overall repository history}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/git/overall-main-commits.png}
+\caption{Overall \code{main} commit history at the public repository.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{@{}cc@{}}
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/git/GYR030913-pr4-overview.png}\\[1pt]
+\scriptsize\textbf{(a) Gao Yinan (\texttt{GYR030913}), PR \#4}
+\end{minipage} &
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/git/RongchuSun-pr6-overview.png}\\[1pt]
+\scriptsize\textbf{(b) Sun Rongchu (\texttt{RongchuSun}), PR \#6}
+\end{minipage} \\[4pt]
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/git/1guyiyi-pr5-overview.png}\\[1pt]
+\scriptsize\textbf{(c) Gu Yejia (\texttt{1guyiyi}), PR \#5}
+\end{minipage} &
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/git/q9card-pr7-overview.png}\\[1pt]
+\scriptsize\textbf{(d) Jiang Qingnan (\texttt{q9card}), PR \#7}
+\end{minipage}
+\end{tabular}
+\caption{Member contribution evidence in table order: (a) Gao Yinan,
+(b) Sun Rongchu, (c) Gu Yejia, and (d) Jiang Qingnan.}
+\end{figure}
+
+\end{document}

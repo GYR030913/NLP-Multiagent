@@ -143,7 +143,8 @@ class Client:
                 if attempt == 2:
                     raise ModelError('LLM connection failed after retries.', self.usage) from None
             except (ValueError, KeyError, IndexError, TypeError) as exc:
-                raise ModelError(f'Invalid model JSON response: {type(exc).__name__}', self.usage) from None
+                if attempt == 2:
+                    raise ModelError(f'Invalid model JSON response: {type(exc).__name__}', self.usage) from None
             time.sleep(2 ** attempt)
 
     def request_with_deadline(self, request):

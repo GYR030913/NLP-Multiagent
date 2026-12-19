@@ -1,0 +1,51 @@
+{
+  "run": "r1",
+  "human_accepted": true,
+  "files": [
+    {
+      "path": "lostfound/db.py",
+      "id": "a1",
+      "sha256": "176735f4996cc1126bc1d8d3b7d8e84fd979add8a34187f32a280b9d0394a575"
+    },
+    {
+      "path": "lostfound/service.py",
+      "id": "a2",
+      "sha256": "1cb8eac12101e5ea1614ddf1e57dff7c9111f0e480b457e7c047d4b20a4ff136"
+    },
+    {
+      "path": "lostfound/cli.py",
+      "id": "a3",
+      "sha256": "d8d8e33cb2124e91420ed482bbb63a7ae0f854ee6c5ae8f9d5b18a7aa3f78e8a"
+    },
+    {
+      "path": "tests/test_rules.py",
+      "id": "a4",
+      "sha256": "1e5e167b899dfada21989013ca65f0e4e923b1845df3bd8e373a9622ebff0fc8"
+    },
+    {
+      "path": "lostfound/__init__.py",
+      "id": "a5",
+      "sha256": "7772d8b5d986aaf79266d15f23bbca412b846e3751409ec97741546a1f1222a5"
+    },
+    {
+      "path": "lostfound/__main__.py",
+      "id": "a6",
+      "sha256": "0ccd82acecf6edb8405fabade77111a08edd1b7ecbcb4821cb895ac64b5e3603"
+    },
+    {
+      "path": "README.md",
+      "id": "a8",
+      "sha256": "7e3c0ae29c7652cdbf7ed04b51876b03e2325db235c4fe6ec4fbae0372d6203d"
+    },
+    {
+      "path": "TEST_OUTPUT.md",
+      "id": "a9",
+      "sha256": "bc0efe28a03f051dc5e9a778deb856eba1f7b2d9aebd41ad76f75c75f63ad364"
+    },
+    {
+      "path": "RELEASE_NOTES.md",
+      "id": "a10",
+      "sha256": "5cc486480ff1d7d6ae7b65a6dc70256beab91d8e0196fcd2cf0e404f2064e81e"
+    }
+  ]
+}

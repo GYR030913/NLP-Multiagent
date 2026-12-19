@@ -1,0 +1,21 @@
+{
+  "run": "r1",
+  "human_accepted": true,
+  "files": [
+    {
+      "path": "factcheck_reusable_cups.md",
+      "id": "a5",
+      "sha256": "591bb40513b173a1385074d786a744b0e8ad9ab5fa461346b039340b604d708a"
+    },
+    {
+      "path": "review/t2_review_report.md",
+      "id": "a2",
+      "sha256": "d949ded67217f15fb5d81a8568629dfda647f8626dc1639e9bf085994a290cd2"
+    },
+    {
+      "path": "review/t4_recheck_a3.md",
+      "id": "a4",
+      "sha256": "9cd9065e45ad68c225a76088fa2db24c4cf4a5fcdfeff1247e6a5e963224ea57"
+    }
+  ]
+}

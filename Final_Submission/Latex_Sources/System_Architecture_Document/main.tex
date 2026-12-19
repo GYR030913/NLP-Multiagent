@@ -1,0 +1,333 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage{cvpr}
+\input{preamble}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{balance}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\title{System Architecture and Implementation Report\\[0.4ex]
+\large Campus Collab -- A Verifiable Multi-Agent Collaboration Platform}
+\author{Gu Yejia, Jiang Qingnan, Sun Rongchu, Gao Yinan\\
+\texttt{\small GitHub: github.com/GYR030913/NLP-Multiagent}}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+              minimum height=8mm, inner sep=3pt},
+  flow/.style={-{Latex[length=2mm]}, thick},
+  state/.style={draw, rounded corners=3pt, align=center, font=\scriptsize,
+                minimum height=7mm, inner sep=3pt},
+  note/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Campus Collab is a Python multi-agent orchestration platform. A model proposes
+one JSON action; the deterministic host checks it against task, role, budget,
+and evidence rules before changing state or calling a tool. Each role has
+private messages, a workspace, and an append-only memory log. Generated code
+runs in a restricted container, while clarification, protected actions, and
+delivery acceptance pause for a human. This document describes the mechanism
+implemented at source revision \code{e1ddc84}; measured final results and
+their limitations are reported separately.
+\end{abstract}
+
+\section{Scope and Design}
+
+Table~\ref{tab:requirements} summarizes how the system meets the course
+requirements; later sections give the implementation and its limits.
+
+\begin{table}[H]
+\centering
+\caption{Implemented requirement boundaries.}
+\label{tab:requirements}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Area & Mechanism and limit \\
+\midrule
+Collaboration & Plans, delegation, dependencies, direct/group messages, and
+peer review; the model chooses roles, while the host validates state. \\
+HITL & Clarification, protected operations, and final acceptance create
+persistent requests and pause work until explicit human action. \\
+Memory & Per-role JSONL lessons labelled by accepted, rejected, or approved
+outcome; lexical recall and before/after hashes. Improvement is measured, not
+assumed. \\
+Isolation & One workspace per role; each generated-code call mounts only that
+workspace in a fresh restricted container. \\
+Tools & Search and HTTP retrieval, file operations, code execution, and
+Git commit/push. Final evaluation tasks used only supplied materials. \\
+Interface & Markdown/text and task-requested source code; CLI and simple
+Gradio text UI; no proprietary document parsing or generation. \\
+Model & Configured HKGAI/DeepSeek endpoints only; no OpenAI/Anthropic
+fallback. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Runtime and Task Control}
+
+\subsection{Components and one turn}
+
+Table~\ref{tab:components} lists the main code boundaries. Figure~\ref{fig:pipeline}
+shows one turn: context selection, one proposed action, host validation,
+execution, and logging.
+
+\begin{table}[H]
+\centering
+\caption{Principal implementation modules.}
+\label{tab:components}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Module & Responsibility \\
+\midrule
+\code{engine.py}, \code{store.py} & Task lifecycle, delegation, review,
+evidence, scheduling, atomic state, events, workspaces, and memory. \\
+\code{tools.py}, \code{sandbox.py} & Tool gateway and restricted Docker
+execution. \\
+\code{llm.py}, \code{config.py} & JSON-action protocol, transport, model
+configuration, and retries. \\
+\code{contracts.py} & Interfaces among orchestration, tools, memory, and
+human interaction. \\
+\code{report.py}, \code{evaluate\_benchmark.py} & Run metrics, reports, and
+course-benchmark aggregation. \\
+\code{cli.py}, \code{ui\_service.py}, \code{ui\_views.py} & CLI and minimal
+Gradio operator views over the same service. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+  \node[box, text width=19mm] (h) {Human goal\\or answer};
+  \node[box, text width=24mm, right=of h] (c) {Role context\\and memory};
+  \node[box, text width=20mm, right=of c] (m) {One JSON\\action};
+  \node[box, text width=25mm, right=of m] (v) {Host validation\\and policy};
+  \node[box, text width=23mm, right=of v] (t) {Tool, review,\\or state change};
+  \node[box, text width=23mm, right=of t] (e) {Event and\\evidence log};
+  \draw[flow] (h)--(c); \draw[flow] (c)--(m); \draw[flow] (m)--(v);
+  \draw[flow] (v)--(t); \draw[flow] (t)--(e);
+  \draw[flow] (e.south) -- ++(0,-7mm) -| node[pos=0.25,below,note]
+    {next scheduled turn} (c.south);
+\end{tikzpicture}
+\caption{The deterministic loop. A model action is legal only after host
+validation and is recorded as evidence.}
+\label{fig:pipeline}
+\end{figure*}
+
+Allowed actions are \code{plan}, \code{message}, \code{delegate}, \code{wait},
+\code{ask}, \code{tool}, \code{finish}, and \code{review}. Saying ``I delegate
+this'' changes no state; completion likewise requires validated artifact and
+evidence references.
+
+Each group is an isolated namespace with its own agents, queues, workspace
+files, artifacts, events, and memory. Agents in the same group may reuse those
+stores on later tasks; separate groups do not share them. Private messages and
+tasks have narrower visibility. Scheduling is sequential and deterministic,
+so the design favors auditability rather than parallel speedup.
+
+\subsection{Planning, delegation, and review}
+
+Before using tools, delegating, or finishing, a root task submits a plan with
+distinct non-empty criteria. Delegated tasks record criteria, owner, reviewer,
+parent, depth, attempts, and dependencies. Unknown or cyclic dependency graphs
+are rejected; a task runs only after prerequisites and required children.
+
+Duplicate equivalent assignments are refused. A failed child blocks its parent
+unless an equivalent successful copy covers it. Fatal review exhaustion
+propagates upward; a parent cannot report incomplete work as success.
+
+Every submission creates an independent review owned by a different agent.
+The reviewer must address each criterion using evidence gathered in that
+review: its tool result,
+retrieved source, or published artifact. Failed execution cannot support a
+pass. A coordinator may cite descendant-review evidence, not unrelated stored
+evidence. Provenance does not prove correct interpretation or complete testing.
+
+Figure~\ref{fig:states} shows the main lifecycle. Rejection returns feedback to
+the owner; human abort and budget or review exhaustion produce failure.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=1cm]
+  \node[state] (r) at (0,0) {running};
+  \node[state] (v) at (3.5,0) {reviewing};
+  \node[state] (ok) at (7.0,0) {completed};
+  \node[state] (bad) at (3.8,-1.7) {failed};
+  \draw[flow] (r)--node[above,note]{finish}(v);
+  \draw[flow] (v)--node[above,note]{approve}(ok);
+  \draw[flow] (v) to[bend left=18]
+      node[below,note,pos=0.48]{reject and feedback}(r);
+  \draw[flow] (r) to[bend right=12]
+      node[below left,note]{fatal or budget}(bad.north west);
+  \draw[flow] (v)--node[right,note]{review limit}(bad);
+\end{tikzpicture}
+\caption{Task lifecycle. Tasks may also wait for dependencies, children, or a
+human before returning to running.}
+\label{fig:states}
+\end{figure*}
+
+\subsection{Budgets and recovery}
+
+Limits are persisted parameters and counters. Resume does not refund spent
+actions. A missing or expired task lease permits safe recovery; a live lease
+cannot be stolen. Recovery cannot make an external action transactional with
+local state, so an operator inspects the remote result after an ambiguous
+crash.
+
+\begin{table}[t]
+\centering
+\caption{Default control limits.}
+\label{tab:limits}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.43\linewidth}X@{}}
+\toprule
+Control & Default \\
+\midrule
+Delegation depth / goal nodes & 5 / 40 including review nodes \\
+One scheduling call / whole goal & 120 / 360 model actions \\
+Review revisions & At most 3 before failure \\
+Model request & 120 s default deadline; 8192 output tokens \\
+Code container & 120 s, 512 MB, 1 CPU, 128 processes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Communication and Memory}
+
+Messages record sender, group or direct recipient, task, time, content, and
+optional source-message IDs. Group messages reach group members; direct
+messages reach sender and recipient; private tasks cannot publish or forward
+content publicly. The host operator can export the whole trace, so this is
+role-scoped isolation rather than a boundary between hostile human tenants.
+
+Each role owns \code{agents/<agent>/memory.jsonl}. Records contain time, task,
+outcome label, and a proposed lesson. Peer approval and human acceptance store
+a positive example; review or human rejection stores concrete negative
+feedback for the responsible role. Invalid finalization cannot write a
+lesson. On later work, the acting role recalls at most six entries ranked by
+lexical overlap from its own log only. There is no vector store, learned
+retriever, or cross-role memory sharing.
+
+Snapshots hash files before and after a run, but a changed hash proves storage
+activity only. Rejected lessons can persist and lexical recall can miss
+relevant experience. Causal improvement requires retrieval traces and a
+matched retained-memory/cold-start comparison.
+
+\section{Tools and Isolation}
+
+\subsection{Workspaces, artifacts, and tools}
+
+Each role writes only inside its own workspace after traversal and symlink
+checks. To share a file, it publishes an immutable snapshot with an artifact
+ID and SHA-256 hash. Import and delivery verify integrity; a root selects one
+final version per output path. Export restores those approved files and a
+manifest.
+
+\begin{table}[t]
+\centering
+\caption{Tools and policy.}
+\label{tab:tools}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Tool group & Operations \\
+\midrule
+Files & List, read, write, append, exact replace, and approval-gated delete in
+the role workspace. \\
+Code and UI & \code{code.run} in Docker; static Python-literal, HTML, and
+JavaScript checks. Static checks do not execute the UI. \\
+Web & Tavily search and public-HTTPS text retrieval. Snippets and opened
+documents carry different provenance; private addresses and unsafe redirects
+are blocked. \\
+Artifacts & Publish, list, and import content-addressed snapshots. \\
+Git & Initialize, inspect, commit, and approval-gated push. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Web text is labelled untrusted in model context. This reduces prompt-injection
+risk but is not a formal semantic defence. Final evaluation tasks were
+offline and used only supplied materials.
+
+\subsection{Container boundary}
+
+Generated code and credential-bearing Git operations run only through
+\code{Sandbox.run}; there is no host-execution fallback. Each call starts a
+fresh container with networking disabled by default, only the acting role's
+workspace mounted, a non-root user, a read-only root filesystem, a writable
+128 MB \code{/tmp}, 512 MB memory, one CPU, 128 processes, all capabilities
+dropped, and \code{no-new-privileges}. Output is bounded and timed-out
+containers are removed.
+
+Only an explicitly approved push receives bridge networking and a
+\code{GITHUB\_TOKEN} through the environment. Docker itself is never mounted.
+This provides course-grade role containment on a trusted host; it is not a
+defence against kernel exploits or hostile multi-tenant denial of service, and
+there is no per-workspace disk quota.
+
+\section{Human Control}
+
+Clarification questions, sensitive operations such as delete or push, and
+final delivery are persisted requests. A pending request pauses its task;
+ordinary chat text cannot substitute for an explicit answer or approval.
+After a decision, only the normal scheduler resumes work.
+
+Independent review and human acceptance are separate gates. Rejected delivery
+reopens work with a recorded reason. For the booking preview, the operator can
+inspect a hash-verified copy in a separate container before approving. The
+CLI and optional Gradio interface call the same engine and cannot bypass these
+rules.
+
+\section{Persistence, Metrics, and Reproducibility}
+
+Group state is atomically replaced under an operating-system file lock,
+preventing concurrent CLI/UI writers. Monotonic sequence numbers and UTC times
+preserve order. Reload recovers a persisted running task missing from the
+queue. Secrets are redacted; transport failures preserve unfinished work,
+while unexpected exceptions record fatal errors.
+
+Per-run instrumentation defines success as peer review, human acceptance,
+completed state, and no fatal error. It records elapsed time including human
+wait, the union of human-wait intervals, delegated outcomes, model
+calls/actions, reported tokens, budgets, failures, and memory hashes. Runs can
+be aggregated from their saved task manifests.
+
+Reruns require Python 3.11+, Docker, optional Node.js for syntax checks, and
+external configuration. Only configured HKGAI/DeepSeek endpoints are accepted;
+OpenAI and Anthropic are rejected. A benchmark run records its revision,
+environment, model, search availability, task order, initial memory, and
+runtime directory. Secrets remain outside source control.
+
+\section{Boundaries and Conclusion}
+
+The main risks follow directly from the design. Valid evidence can still be
+misread; independent agents can share the same model bias. Sequential
+scheduling limits latency. Local lexical memory may retrieve stale or
+irrelevant lessons. Web content remains an injection surface. Atomic local
+state does not make external effects transactional. Docker separation assumes
+a trusted host and course-grade workloads.
+
+Campus Collab’s contribution is the auditable boundary between model judgment
+and host control: explicit planning and delegation, independent evidence
+checks, bounded tools and budgets, private workspaces, human gates, and
+recorded state. These mechanisms make failures visible and recoverable. They
+do not erase semantic error; the companion report therefore evaluates actual
+deliveries and keeps recorded acceptance, executable checks, and demonstrated
+memory improvement as separate claims.
+
+\balance
+\end{document}

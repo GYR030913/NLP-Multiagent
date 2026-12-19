@@ -1,0 +1,57 @@
+{
+  "suite": "final_exam",
+  "source": "Instructor README.md distributed with the final-exam packages",
+  "expected_tasks": 10,
+  "tasks": [
+    {
+      "package_id": "01",
+      "title": "Equipment Lending System",
+      "team": "software"
+    },
+    {
+      "package_id": "02",
+      "title": "Reimbursement Claims",
+      "team": "software"
+    },
+    {
+      "package_id": "03",
+      "title": "Campus Accessibility News Report",
+      "team": "newsroom"
+    },
+    {
+      "package_id": "04",
+      "title": "Student Hall Housing Fact-Check",
+      "team": "newsroom"
+    },
+    {
+      "package_id": "05",
+      "title": "Simulated Portfolio Adjustment",
+      "team": "fund"
+    },
+    {
+      "package_id": "06",
+      "title": "Retirement Withdrawal Plan",
+      "team": "fund"
+    },
+    {
+      "package_id": "07",
+      "title": "Workshop Registration System",
+      "team": "software"
+    },
+    {
+      "package_id": "08",
+      "title": "Lost and Found Log",
+      "team": "software"
+    },
+    {
+      "package_id": "09",
+      "title": "Reusable Cup Environmental Claim Fact-Check",
+      "team": "newsroom"
+    },
+    {
+      "package_id": "10",
+      "title": "Campus Clinic Cost Briefing",
+      "team": "newsroom"
+    }
+  ]
+}

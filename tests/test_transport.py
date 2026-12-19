@@ -230,9 +230,17 @@ class TransportTests(unittest.TestCase):
             self.assertEqual(opened.call_count, 2)
 
     def test_invalid_json_is_a_recoverable_model_error(self):
-        with patch('urllib.request.urlopen', return_value=response('not JSON')):
+        with patch('urllib.request.urlopen', return_value=response('not JSON')) as opened, \
+                patch('collab.llm.time.sleep'):
             with self.assertRaisesRegex(ModelError, 'Invalid model JSON'):
                 Client(self.config).generate([])
+            self.assertEqual(opened.call_count, 3)
+
+    def test_invalid_json_recovers_on_bounded_retry(self):
+        with patch('urllib.request.urlopen', side_effect=[response('not JSON'), response()]) as opened, \
+                patch('collab.llm.time.sleep'):
+            self.assertEqual(Client(self.config).generate([]), {'status': 'ok'})
+            self.assertEqual(opened.call_count, 2)
 
     def test_missing_key_makes_no_request(self):
         self.config.api_key = ''
