@@ -1,10 +1,36 @@
 # Campus Collab：课程多智能体协作平台
 
-面向 `NLP_Mid_Test` 三个场景、六个连续任务的 Python CLI 实现。读取原始四个角色提示词，不修改测试材料。同一群组的第二个任务继承任务、产物、对话和各角色记忆。
+面向软件开发、新闻编辑和模拟投资三个场景的 Python 多智能体协作平台。支持 `NLP_Mid_Test` 六项连续任务，也支持从文件提交新题目。读取角色提示词，由团队拆解任务、使用工具并审查交付；同一群组的后续任务可保留历史与各角色记忆。2026 年 12 月的十题评估分别使用独立团队。
 
 目前提供自主任务委派、角色协商、独立工作目录、Docker 代码执行、澄清/审批/验收、独立审查返工、搜索及网页文本检索、显式产物传递、Git/GitHub 工具、指标与报告导出。没有硬编码六道任务的答案。
 
-**状态：用户已在本地终端验证接口、Docker 内执行隔离和真实搜索；离线测试可运行。六个任务的真实完成率、完整交付质量与 GitHub 推送尚未完成实测，不能据此声称高分。**
+**最终评估（2026-12-19）：十题均已完成人工验收，已发布 27 份选定产物。四项软件交付在断网 Docker 中复跑合计 60 项测试，全部通过。完成状态不代表零缺陷，也不等同于课程评分；已知问题、修订和证据范围见评估说明。**
+
+| 查看内容 | 入口 |
+|---|---|
+| 十题结果、交付文件和已知局限 | [最终评估汇总](evaluation/final_20261219/README.md) |
+| 指定课堂题：设备借用系统 | [应用、运行说明和测试](evaluation/final_20261219/deliverables/equipment/README.md) |
+| 原始产物 ID 与 SHA-256 清单 | [manifest.json](evaluation/final_20261219/manifest.json) |
+| 十题最终状态 | [status.json](evaluation/final_20261219/status.json) |
+| 平台源代码与测试 | [collab/](collab/) · [tests/](tests/) |
+| 可选 Gradio 界面 | [界面运行说明](docs/ui.md) |
+
+最终评估结果是 12 月的独立运行，不能与此前的六项场景试跑或 11 月课堂运行混为一组数据。最终 PPT 需按课程渠道另行提交。
+
+### 直接查看指定课堂题
+
+设备借用交付是命令行应用，没有图形界面。以下命令仅运行交付的标准库测试，不调用模型 API：
+
+```powershell
+Push-Location evaluation/final_20261219/deliverables/equipment
+try {
+    python -B -m unittest discover -s tests -v
+} finally {
+    Pop-Location
+}
+```
+
+运行应用和创建演示数据前先阅读该目录的 README；`seed` 会重置指定数据目录。断网 Docker 复测命令见[最终评估汇总](evaluation/final_20261219/README.md)。
 
 ## 1. 环境配置
 
@@ -15,7 +41,7 @@ Python 3.11+；平台本身仅使用标准库，无须安装第三方 Python 包
 在项目目录运行：
 
 ```powershell
-cd D:\Projects\NLP-Multiagent
+# 先进入你的 NLP-Multiagent 仓库目录
 python -m unittest discover -s tests -v
 python -m collab scenarios
 ```
@@ -24,16 +50,18 @@ python -m collab scenarios
 
 ```dotenv
 LLM_PROVIDER=hkgai
-LLM_BASE_URL=https://api1.hkgai.net/v1
-LLM_MODEL=t2_hkgai-v3_fp8_1m_e7
+LLM_BASE_URL=https://test-new-api.hkchat.app/v1
+LLM_MODEL=t2_deepseek-v4-1-flash-1017_fp8_1m
 LLM_API_KEY=在本地填写
 LLM_AUTH_HEADER=Authorization
 LLM_MAX_RUN_ACTIONS=360
 LLM_TRANSPORT=auto
-TAVILY_API_KEY=可选，正式评测建议填写以提高搜索限额
+TAVILY_API_KEY=可选，仅在题目允许外部搜索时使用
 ```
 
-`LLM_BASE_URL` 包含 `/v1`；省略它时当前服务返回 404。请求发送到 `/v1/chat/completions`。`LLM_TRANSPORT=auto`在Windows Python 3.11+上使用系统curl的原生TLS，避开当前HKGAI端点与Python OpenSSL的握手停滞。认证值只通过子进程环境传给curl，不出现在命令行或日志。密钥不写入源码、运行日志或提交包。
+上述为 2026-12-19 运行使用的课程网关和模型 ID；后续以教师通知为准。`LLM_PROVIDER=hkgai` 是本平台的接口配置名。十题评估不需要外部搜索；生成新结果仍需访问模型 API，已交付的四项应用可离线运行。
+
+`LLM_BASE_URL` 包含 `/v1`。请求发送到 `/v1/chat/completions`。`LLM_TRANSPORT=auto` 在 Windows Python 3.11+ 上使用系统 curl 的原生 TLS；这是此前接口握手故障的兼容措施。认证值只通过子进程环境传给curl，不出现在命令行或日志。密钥不写入源码、运行日志或提交包。
 
 ```powershell
 python scripts/probe_api.py
@@ -120,7 +148,7 @@ python -m collab export software
 出现根任务 `acceptance` 请求后先在聊天中 `/export`，再开另一个 PowerShell：
 
 ```powershell
-cd D:\Projects\NLP-Multiagent
+# 先进入你的 NLP-Multiagent 仓库目录
 python scripts/preview_booking.py
 ```
 
@@ -129,6 +157,8 @@ python scripts/preview_booking.py
 数据保存在 `runtime/software/preview/data/bookings.db`，后续版本使用同一数据目录；保持预览终端打开，Ctrl+C 停止。若 8000 被占用，可以加 `--port 8001`。检查符合要求后回到聊天，以实际请求编号执行 `/approve q1`，再 `/export` 更新指标；发现缺陷则 `/reject q1 具体问题`。预览脚本不会替人类批准请求。
 
 ## 4. 网络研究与 GitHub
+
+最终十题要求使用题内资料，不应调用搜索或加入外部事实。以下网络工具用于其他明确允许联网的任务。
 
 `web.search` 使用 Tavily API；未填写 `TAVILY_API_KEY` 时使用官方支持的 [keyless 模式](https://docs.tavily.com/documentation/keyless)，受免费限流约束。正式评测建议配置自己的搜索密钥。支持新闻/金融主题、时间范围和域名过滤。`web.fetch` 不需要搜索密钥，只允许公开 HTTPS 文本/HTML/JSON，拦截私有地址、检查重定向并校验实际连接的 IP。搜索片段和打开的原文有不同标签，来源带日期、时间戳和 SHA256。限流或失败时明确记录，不会虚构联网结果。
 
