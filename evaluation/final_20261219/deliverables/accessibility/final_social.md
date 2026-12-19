@@ -1,0 +1,3 @@
+**Mock/simulated post.** All quoted material is mock. No real reporting, interviews or outside sources were used, and nobody was contacted.
+
+Can you reach rooms 501 and 502 in Lee Teaching Block without steps? Only conditionally: floor 5 depends on the Chan Road side door being open and on Lift B, the only lift to that floor, running. Lift A serves floors G to 4. The side door is locked 19:00–07:00, and three evening classes in those rooms end at 21:00, inside that window. The materials do not say how students leave, whether help is available, or whether classes were relocated. A self-selected poll (41 responses) cannot show prevalence or cause.

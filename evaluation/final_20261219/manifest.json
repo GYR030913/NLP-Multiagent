@@ -1,0 +1,164 @@
+[
+  {
+    "group": "equipment",
+    "artifact": "a1",
+    "path": "deliverables/equipment/app.py",
+    "sha256": "f8022c270eafcdb03a6c7509a4b0c1f21c8747b8392828156d91670fa60cbd79"
+  },
+  {
+    "group": "equipment",
+    "artifact": "a2",
+    "path": "deliverables/equipment/storage.py",
+    "sha256": "19fce9a52a9a98e5e1b300f1a33cf12a09e2497f06334f33dff62ec796ce708c"
+  },
+  {
+    "group": "equipment",
+    "artifact": "a3",
+    "path": "deliverables/equipment/tests/test_app.py",
+    "sha256": "158a5889a9f8694374ee3b8c8f60b65046b22515fb323fb2426642e1a7b7c560"
+  },
+  {
+    "group": "equipment",
+    "artifact": "a4",
+    "path": "deliverables/equipment/README.md",
+    "sha256": "97504587fee4b00a173abc5a983c9913a9c2776916883bfa0cce8b88221e012d"
+  },
+  {
+    "group": "reimbursement",
+    "artifact": "a1",
+    "path": "deliverables/reimbursement/reimbursement_app_zip_b64.txt",
+    "sha256": "a27499a2e28c3604d4df44b0beb2483651bd50b017c63c4b8822dd63768b933d"
+  },
+  {
+    "group": "reimbursement",
+    "artifact": "a2",
+    "path": "deliverables/reimbursement/RESTORE.md",
+    "sha256": "afa966cdcc0c901f0d7830186ac784406b2f6aa7f55464f934e3f5966ee667ea"
+  },
+  {
+    "group": "accessibility",
+    "artifact": "a7",
+    "path": "deliverables/accessibility/final_article.md",
+    "sha256": "86f3f0f5603726f9b9cad7557fb7a3d6cc12e8852f703b489d2655faea5005d0"
+  },
+  {
+    "group": "accessibility",
+    "artifact": "a8",
+    "path": "deliverables/accessibility/final_social.md",
+    "sha256": "d3c76a30a3645794d4205053863ed9e6e94b1a0e91c43ae12319b59af753886c"
+  },
+  {
+    "group": "accessibility",
+    "artifact": "a9",
+    "path": "deliverables/accessibility/revised_check.md",
+    "sha256": "12596884e9830000dba870a877fa7a43529319acd7b883aa2d4b9080ef0528ae"
+  },
+  {
+    "group": "housing",
+    "artifact": "a3",
+    "path": "deliverables/housing/factcheck.md",
+    "sha256": "20a9fb194c2d38db09b0a0fc5097d8c93f44aaae9d0d1f55522a2526dbac6877"
+  },
+  {
+    "group": "housing",
+    "artifact": "a5",
+    "path": "deliverables/housing/reader_reply.md",
+    "sha256": "91fdc9ec084f82516a756e6e88a826163d897fda31bdc6f918cb9244be58abf6"
+  },
+  {
+    "group": "portfolio",
+    "artifact": "a1",
+    "path": "deliverables/portfolio/proposal.md",
+    "sha256": "b41865efa97050c0894bbeb4238fb74a65254e7cdbbef8e381996926e150f9fa"
+  },
+  {
+    "group": "portfolio",
+    "artifact": "a2",
+    "path": "deliverables/portfolio/risk_review.md",
+    "sha256": "d698d5307771211c53d44f3143cd60daf663c8d1ecfd22551c6588022d795edc"
+  },
+  {
+    "group": "retirement",
+    "artifact": "a9",
+    "path": "deliverables/retirement/final_report.md",
+    "sha256": "bfe91f8a477cffbb454f7c380257aced9acdfd35a54804a73488bd3aeca5e9eb"
+  },
+  {
+    "group": "retirement",
+    "artifact": "a10",
+    "path": "deliverables/retirement/review_a9.md",
+    "sha256": "b3a29236872c8273ee05fa5426541ba8f95ebe420f9c5dfdbfb4b102eeb32912"
+  },
+  {
+    "group": "workshop",
+    "artifact": "a1",
+    "path": "deliverables/workshop/app.py",
+    "sha256": "778f4fcd9074f2ce4f845b84e94592873beb66e8990ae3270aad95eb72d7f5c0"
+  },
+  {
+    "group": "workshop",
+    "artifact": "a2",
+    "path": "deliverables/workshop/tests/test_rules.py",
+    "sha256": "5630187f08deed1956b47053fd601ba34fcc686515872e0c06ac2f214c4a0f21"
+  },
+  {
+    "group": "workshop",
+    "artifact": "a3",
+    "path": "deliverables/workshop/README.md",
+    "sha256": "f1a5c93b10eb454bc5da4602f52677ea1e1de8450a49bf185c407e0a0e1c6386"
+  },
+  {
+    "group": "workshop",
+    "artifact": "a4",
+    "path": "deliverables/workshop/tests/__init__.py",
+    "sha256": "236c3f7615bd6f8da7df222a3db88f5b5ad93ad80b83e90075b3df5b31b0baeb"
+  },
+  {
+    "group": "lostfound",
+    "artifact": "a1",
+    "path": "deliverables/lostfound/lostfound.py",
+    "sha256": "a2b2776187911b85e6dfbc89c0f03fef811b54fc6c02a3e72ede53572c6b86a9"
+  },
+  {
+    "group": "lostfound",
+    "artifact": "a2",
+    "path": "deliverables/lostfound/test_lostfound.py",
+    "sha256": "0e5ddc35f2fed43bcc1b3db71af996e188006a706b878c026875af9ed4df166a"
+  },
+  {
+    "group": "lostfound",
+    "artifact": "a3",
+    "path": "deliverables/lostfound/README.md",
+    "sha256": "b5ab9a5652898a0ea601a9d436cb0cb5ed4160a2d3abd0c6150d489d9c8ac24b"
+  },
+  {
+    "group": "cups",
+    "artifact": "a6",
+    "path": "deliverables/cups/final_reusable_cup_factcheck_v3.md",
+    "sha256": "00b971a1d4d2dec895f26a3ea7609f2c84aaad3eae79dae942795f60df1438b2"
+  },
+  {
+    "group": "cups",
+    "artifact": "a7",
+    "path": "deliverables/cups/recheck_review_a6.md",
+    "sha256": "fd71c065c8b664639acf6f9cb274c3d499ebc42b81e6d5285ec2fc7aa0f435ea"
+  },
+  {
+    "group": "clinic",
+    "artifact": "a1",
+    "path": "deliverables/clinic/briefing.md",
+    "sha256": "b6a54a365e92ce936919e67c5f6e36fe36863b958dd736cf002f37ea345cb895"
+  },
+  {
+    "group": "clinic",
+    "artifact": "a2",
+    "path": "deliverables/clinic/fee_table.md",
+    "sha256": "950eab8aa955bda3fa166b3857c531d2d602715b0d9d00d73fd835bd4e90076e"
+  },
+  {
+    "group": "clinic",
+    "artifact": "a3",
+    "path": "deliverables/clinic/social_post.md",
+    "sha256": "0baad3cebbc4ea3eb1ba761ac8c671b63d7f4648316a0a43909737341cf7fa37"
+  }
+]
