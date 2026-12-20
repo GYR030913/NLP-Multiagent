@@ -37,9 +37,9 @@ one JSON action; the deterministic host checks it against task, role, budget,
 and evidence rules before changing state or calling a tool. Each role has
 private messages, a workspace, and an append-only memory log. Generated code
 runs in a restricted container, while clarification, protected actions, and
-delivery acceptance pause for a human. This document describes the mechanism
-implemented at source revision \code{e1ddc84}; measured final results and
-their limitations are reported separately.
+delivery acceptance pause for a human. This document describes the design at
+evaluated baseline \code{e1ddc84}; the delivery branch adds task-policy and
+retry hardening. Measured final results are reported separately.
 \end{abstract}
 
 \section{Scope and Design}
@@ -69,8 +69,8 @@ Tools & Search and HTTP retrieval, file operations, code execution, and
 Git commit/push. Final evaluation tasks used only supplied materials. \\
 Interface & Markdown/text and task-requested source code; CLI and simple
 Gradio text UI; no proprietary document parsing or generation. \\
-Model & Configured HKGAI/DeepSeek endpoints only; no OpenAI/Anthropic
-fallback. \\
+Model & Approved DeepSeek/HKGAI or course custom gateway;
+OpenAI/Anthropic rejected; insecure HTTP needs explicit opt-in. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -222,10 +222,11 @@ lesson. On later work, the acting role recalls at most six entries ranked by
 lexical overlap from its own log only. There is no vector store, learned
 retriever, or cross-role memory sharing.
 
-Snapshots hash files before and after a run, but a changed hash proves storage
-activity only. Rejected lessons can persist and lexical recall can miss
-relevant experience. Causal improvement requires retrieval traces and a
-matched retained-memory/cold-start comparison.
+Memory growth is measured by persistent log entries and before/after
+snapshots; it does not describe RAM usage. A changed hash or entry count
+proves storage activity only. Rejected lessons can persist and lexical recall
+can miss relevant experience. Causal improvement requires retrieval traces
+and a matched retained-memory/cold-start comparison.
 
 \section{Tools and Isolation}
 
@@ -301,16 +302,21 @@ queue. Secrets are redacted; transport failures preserve unfinished work,
 while unexpected exceptions record fatal errors.
 
 Per-run instrumentation defines success as peer review, human acceptance,
-completed state, and no fatal error. It records elapsed time including human
-wait, the union of human-wait intervals, delegated outcomes, model
-calls/actions, reported tokens, budgets, failures, and memory hashes. Runs can
-be aggregated from their saved task manifests.
+completed state, and no fatal error. End-to-end duration is wall-clock from
+run start to finish and includes human waits and pauses. Saved events also
+expose model-request latency, human waits, delegated outcomes, actions,
+tokens, budgets, failures, and before/after memory hashes. Tool duration and
+memory-entry counts are not built-in totals: active-time figures are derived
+offline from raw events under a stated rule, and entry counts from role logs.
+Missing durations or excluded rework make such accounts incomplete. Runs
+aggregate from saved manifests.
 
-Reruns require Python 3.11+, Docker, optional Node.js for syntax checks, and
-external configuration. Only configured HKGAI/DeepSeek endpoints are accepted;
-OpenAI and Anthropic are rejected. A benchmark run records its revision,
-environment, model, search availability, task order, initial memory, and
-runtime directory. Secrets remain outside source control.
+Reruns require Python 3.11+, Docker, optional Node.js, and external
+configuration. Approved DeepSeek, HKGAI, or course custom gateway endpoints
+are accepted; OpenAI and Anthropic are rejected, and insecure HTTP requires
+explicit operator opt-in. A run records its revision, environment, model,
+search availability, task order, initial memory, and runtime directory.
+Secrets remain outside source control.
 
 \section{Boundaries and Conclusion}
 
